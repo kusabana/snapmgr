@@ -27,7 +27,7 @@ QList<virDomainSnapshotPtr> allSnapshots(virDomainPtr dom)
     return out;
 }
 
-}
+} // namespace
 
 QString Vm::lastError()
 {
@@ -61,7 +61,7 @@ QString Vm::currentSnapshot() const
 {
     virDomainSnapshotPtr current = virDomainSnapshotCurrent(dom, 0);
     if (!current)
-        return {};
+        return { };
     const QString name = QString::fromUtf8(virDomainSnapshotGetName(current));
     virDomainSnapshotFree(current);
     return name;
@@ -73,9 +73,11 @@ QList<Snapshot> Vm::snapshots() const
     for (virDomainSnapshotPtr s : allSnapshots(dom)) {
         const QDomElement e = xmlRoot(virDomainSnapshotGetXMLDesc(s, 0));
         virDomainSnapshotFree(s);
-        out.append({e.firstChildElement(QStringLiteral("name")).text(),
-                    e.firstChildElement(QStringLiteral("parent")).firstChildElement(QStringLiteral("name")).text(),
-                    e.firstChildElement(QStringLiteral("creationTime")).text().toLongLong()});
+        out.append({ e.firstChildElement(QStringLiteral("name")).text(),
+                     e.firstChildElement(QStringLiteral("parent"))
+                             .firstChildElement(QStringLiteral("name"))
+                             .text(),
+                     e.firstChildElement(QStringLiteral("creationTime")).text().toLongLong() });
     }
     std::stable_sort(out.begin(), out.end(),
                      [](const Snapshot &a, const Snapshot &b) { return a.created < b.created; });
@@ -97,8 +99,8 @@ int Vm::spiceIndex() const
 {
     const QString graphics = QStringLiteral("graphics");
     QDomElement g = xmlRoot(virDomainGetXMLDesc(dom, 0))
-                        .firstChildElement(QStringLiteral("devices"))
-                        .firstChildElement(graphics);
+                            .firstChildElement(QStringLiteral("devices"))
+                            .firstChildElement(graphics);
     for (int index = 0; !g.isNull(); g = g.nextSiblingElement(graphics), ++index) {
         if (g.attribute(QStringLiteral("type")) == QLatin1String("spice"))
             return index;
@@ -142,7 +144,8 @@ void Vm::destroy()
 
 void Vm::takeSnapshot(const QString &name)
 {
-    const QString xml = QStringLiteral("<domainsnapshot><name>%1</name></domainsnapshot>").arg(name.toHtmlEscaped());
+    const QString xml = QStringLiteral("<domainsnapshot><name>%1</name></domainsnapshot>")
+                                .arg(name.toHtmlEscaped());
     virDomainSnapshotPtr snapshot = virDomainSnapshotCreateXML(dom, xml.toUtf8().constData(), 0);
     if (!snapshot)
         Q_EMIT errorOccurred(lastError());
@@ -153,7 +156,8 @@ void Vm::takeSnapshot(const QString &name)
 
 void Vm::revertToSnapshot(const QString &name)
 {
-    virDomainSnapshotPtr snapshot = virDomainSnapshotLookupByName(dom, name.toUtf8().constData(), 0);
+    virDomainSnapshotPtr snapshot =
+            virDomainSnapshotLookupByName(dom, name.toUtf8().constData(), 0);
     if (!snapshot || virDomainRevertToSnapshot(snapshot, 0) < 0)
         Q_EMIT errorOccurred(lastError());
     if (snapshot)
@@ -163,7 +167,8 @@ void Vm::revertToSnapshot(const QString &name)
 
 void Vm::deleteSnapshot(const QString &name)
 {
-    virDomainSnapshotPtr snapshot = virDomainSnapshotLookupByName(dom, name.toUtf8().constData(), 0);
+    virDomainSnapshotPtr snapshot =
+            virDomainSnapshotLookupByName(dom, name.toUtf8().constData(), 0);
     if (!snapshot || virDomainSnapshotDelete(snapshot, 0) < 0)
         Q_EMIT errorOccurred(lastError());
     if (snapshot)

@@ -9,9 +9,9 @@
 
 namespace {
 
-void ignoreVirtError(void *, virErrorPtr) {}
+void ignoreVirtError(void *, virErrorPtr) { }
 
-}
+} // namespace
 
 int main(int argc, char **argv)
 {

@@ -25,7 +25,9 @@ MainWindow::MainWindow(const QList<virDomainPtr> &list, QWidget *parent)
     : QMainWindow(parent), domains(list)
 {
     std::stable_sort(domains.begin(), domains.end(), [](virDomainPtr a, virDomainPtr b) {
-        return QString::fromUtf8(virDomainGetName(a)).compare(QString::fromUtf8(virDomainGetName(b)), Qt::CaseInsensitive) < 0;
+        return QString::fromUtf8(virDomainGetName(a))
+                       .compare(QString::fromUtf8(virDomainGetName(b)), Qt::CaseInsensitive)
+                < 0;
     });
 
     connect(&vm, &Vm::errorOccurred, this, &MainWindow::showError);
@@ -36,13 +38,17 @@ MainWindow::MainWindow(const QList<virDomainPtr> &list, QWidget *parent)
         combo->addItem(QString::fromUtf8(virDomainGetName(d)));
     auto *tools = new QToolBar;
     tools->setIconSize(QSize(16, 16));
-    aRun = tools->addAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaPlaybackStart, style()->standardIcon(QStyle::SP_MediaPlay)),
+    aRun = tools->addAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaPlaybackStart,
+                                             style()->standardIcon(QStyle::SP_MediaPlay)),
                             QStringLiteral("Run"), &vm, &Vm::start);
-    aPause = tools->addAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaPlaybackPause, style()->standardIcon(QStyle::SP_MediaPause)),
+    aPause = tools->addAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaPlaybackPause,
+                                               style()->standardIcon(QStyle::SP_MediaPause)),
                               QStringLiteral("Pause"), &vm, &Vm::suspend);
-    aOff = tools->addAction(QIcon::fromTheme(QIcon::ThemeIcon::SystemShutdown, style()->standardIcon(QStyle::SP_MediaStop)),
+    aOff = tools->addAction(QIcon::fromTheme(QIcon::ThemeIcon::SystemShutdown,
+                                             style()->standardIcon(QStyle::SP_MediaStop)),
                             QStringLiteral("Shut down"), &vm, &Vm::shutdown);
-    aKill = tools->addAction(QIcon::fromTheme(QIcon::ThemeIcon::ProcessStop, style()->standardIcon(QStyle::SP_BrowserStop)),
+    aKill = tools->addAction(QIcon::fromTheme(QIcon::ThemeIcon::ProcessStop,
+                                              style()->standardIcon(QStyle::SP_BrowserStop)),
                              QStringLiteral("Force off"), &vm, &Vm::destroy);
     auto *top = new QHBoxLayout;
     top->setSpacing(2);
@@ -97,7 +103,7 @@ MainWindow::MainWindow(const QList<virDomainPtr> &list, QWidget *parent)
     split->addWidget(view);
     split->setStretchFactor(0, 0);
     split->setStretchFactor(1, 1);
-    split->setSizes({left->minimumSizeHint().width(), 10000});
+    split->setSizes({ left->minimumSizeHint().width(), 10000 });
     setCentralWidget(split);
 
     connect(combo, &QComboBox::currentIndexChanged, this, &MainWindow::domainChanged);
@@ -119,7 +125,8 @@ void MainWindow::domainChanged(int index)
     vm.setDomain(domains.value(index));
     shown.reset();
     tree->clear();
-    setWindowTitle(vm.isNull() ? QStringLiteral("snapmgr") : vm.name() + QStringLiteral(" - snapmgr"));
+    setWindowTitle(vm.isNull() ? QStringLiteral("snapmgr")
+                               : vm.name() + QStringLiteral(" - snapmgr"));
     view->showMessage(vm.isNull() ? QStringLiteral("No virtual machines") : QString());
     refresh();
 }
@@ -141,7 +148,7 @@ void MainWindow::refresh()
     aOff->setEnabled(running);
     aKill->setEnabled(active);
 
-    const std::pair now{vm.snapshotNames(), vm.currentSnapshot()};
+    const std::pair now{ vm.snapshotNames(), vm.currentSnapshot() };
     if (shown != now) {
         rebuildTree(now.second);
         shown = now;
@@ -151,7 +158,7 @@ void MainWindow::refresh()
         return;
     const int display = active ? vm.spiceIndex() : -1;
     if (display < 0)
-        view->showMessage({});
+        view->showMessage({ });
     else
         view->open(id, &vm, display);
 }
@@ -163,7 +170,7 @@ void MainWindow::rebuildTree(const QString &current)
     tree->clear();
     QHash<QString, QTreeWidgetItem *> items;
     for (const Snapshot &s : snaps) {
-        auto *item = new QTreeWidgetItem(QStringList{s.name});
+        auto *item = new QTreeWidgetItem(QStringList{ s.name });
         item->setData(0, Qt::UserRole, s.created);
         items.insert(s.name, item);
     }
@@ -195,17 +202,20 @@ void MainWindow::selectionChanged()
     bRevert->setEnabled(item);
     bDelete->setEnabled(item);
     table->item(0, 1)->setText(selected());
-    table->item(1, 1)->setText(item ? QDateTime::fromSecsSinceEpoch(item->data(0, Qt::UserRole).toLongLong())
-                                .toString(QStringLiteral("dd MMM yyyy HH:mm"))
-                          : QString());
+    table->item(1, 1)->setText(
+            item ? QDateTime::fromSecsSinceEpoch(item->data(0, Qt::UserRole).toLongLong())
+                            .toString(QStringLiteral("dd MMM yyyy HH:mm"))
+                 : QString());
 }
 
 void MainWindow::takeSnapshot()
 {
-    const QString suggestion = QStringLiteral("snap-") + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
-    const QString snap = QInputDialog::getText(this, QStringLiteral("Take snapshot"), QStringLiteral("Snapshot name"),
-                                               QLineEdit::Normal, suggestion)
-                             .trimmed();
+    const QString suggestion = QStringLiteral("snap-")
+            + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+    const QString snap =
+            QInputDialog::getText(this, QStringLiteral("Take snapshot"),
+                                  QStringLiteral("Snapshot name"), QLineEdit::Normal, suggestion)
+                    .trimmed();
     if (snap.isEmpty())
         return;
     view->showMessage(QStringLiteral("Taking snapshot %1...").arg(snap));

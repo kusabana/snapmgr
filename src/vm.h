@@ -7,13 +7,15 @@
 
 #include <libvirt/libvirt.h>
 
-struct Snapshot {
+struct Snapshot
+{
     QString name;
     QString parent;
     qint64 created = 0;
 };
 
-class Vm : public QObject {
+class Vm : public QObject
+{
     Q_OBJECT
 
 public:

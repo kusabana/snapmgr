@@ -5,14 +5,14 @@
 #include <QSet>
 #include <QWidget>
 
-
 struct _SpiceSession;
 struct _SpiceChannel;
 struct _SpiceDisplayChannel;
 struct _SpiceInputsChannel;
 class Vm;
 
-class SpiceView : public QWidget {
+class SpiceView : public QWidget
+{
     Q_OBJECT
 
 public:
@@ -38,8 +38,8 @@ private:
     static void channelNew(_SpiceSession *session, _SpiceChannel *channel, void *data);
     static void channelOpenFd(_SpiceChannel *channel, int withTls, void *data);
     static void channelEvent(_SpiceChannel *channel, int event, void *data);
-    static void primaryCreate(_SpiceChannel *channel, int format, int width, int height, int stride, int shmid,
-                              void *imgdata, void *data);
+    static void primaryCreate(_SpiceChannel *channel, int format, int width, int height, int stride,
+                              int shmid, void *imgdata, void *data);
     static void primaryDestroy(_SpiceChannel *channel, void *data);
     static void invalidate(_SpiceChannel *channel, int x, int y, int w, int h, void *data);
 
